@@ -11,7 +11,7 @@ citation_grade: "white"
 working_paper: false
 refuted: ""
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # 锚定效应

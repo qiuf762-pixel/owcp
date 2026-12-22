@@ -11,7 +11,7 @@ citation_grade: "gray"
 working_paper: false
 refuted: "误判边界：柯达破产保护不等于没做数码化。它 1975 年就做出原型，也卖过数码相机。更接近资源分配问题，不能简单说成「看不见趋势」。"
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # 柯达与数码相机

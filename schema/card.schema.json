@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://owcp.dev/schema/card.schema.json",
-  "title": "OWCP Card Profile 1.0",
-  "description": "OpenWiki Card Profile 1.0. YAML frontmatter of a knowledge card.",
+  "title": "OWCP Card Profile 1.1",
+  "description": "OpenWiki Card Profile 1.1. YAML frontmatter of a knowledge card.",
   "type": "object",
   "required": [
     "type",
@@ -78,7 +78,7 @@
     "owcp_version": {
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+$",
-      "description": "Profile version, e.g. 1.0. Legacy cards may use okf_version: 0.1 instead."
+      "description": "Profile version, e.g. 1.1. Legacy cards may use okf_version: 0.1 instead."
     }
   }
 }

@@ -1,0 +1,24 @@
+{
+  "profile": "owcp",
+  "version": "1.1",
+  "sections": ["一句话讲透", "机制拆解", "用途与场景", "正文", "相关卡片"],
+  "types": ["weapon", "concept", "case"],
+  "grades": ["A", "B", "C", "D"],
+  "citation_grades": ["white", "gray", "black"],
+  "required_fields": [
+    "type",
+    "title",
+    "description",
+    "tags",
+    "categories",
+    "grade",
+    "resource",
+    "source_from",
+    "timestamp",
+    "owcp_version"
+  ],
+  "optional_fields": ["citation_grade", "working_paper", "refuted"],
+  "theme_code_pattern": "^[WC][0-9]+$",
+  "version_pattern": "^[0-9]+\\.[0-9]+$",
+  "legacy_version_field": "okf_version"
+}

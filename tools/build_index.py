@@ -3,6 +3,7 @@
 """Rebuild index.json from OWCP cards. Zero dependencies.
 
 The index is a derived artifact. Never edit it by hand: re-run this script.
+Extension fields (anything outside the 13 standard fields) are kept as-is.
 
 Usage:
     python tools/build_index.py demo-vault/ --out demo-vault/index.json
@@ -15,24 +16,23 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from validate import (  # noqa: E402
-    is_card_candidate, parse_frontmatter, split_frontmatter, walk,
+    RULES, is_card_candidate, parse_frontmatter, split_frontmatter, walk,
 )
 
-FIELDS = [
-    "type", "title", "description", "tags", "categories", "grade",
-    "resource", "source_from", "citation_grade", "working_paper",
-    "refuted", "timestamp", "owcp_version",
-]
+FIELDS = list(RULES["required_fields"]) + list(RULES["optional_fields"])
 
 
 def card_record(path, root):
     text = open(path, encoding="utf-8", errors="ignore").read()
     fm_lines, _ = split_frontmatter(text)
-    fm = parse_frontmatter(fm_lines or [])
+    fm, _ = parse_frontmatter(fm_lines or [])
     rec = {"file": os.path.relpath(path, root).replace("\\", "/")}
     for k in FIELDS:
         if k in fm:
             rec[k] = fm[k]
+    for k, v in fm.items():
+        if k not in rec:
+            rec[k] = v          # extension fields are kept, not dropped
     return rec
 
 
@@ -54,7 +54,7 @@ def main():
     cards.sort(key=lambda c: c["file"])
     index = {
         "profile": "owcp",
-        "profile_version": "1.0",
+        "profile_version": RULES.get("version", "1.1"),
         "total": len(cards),
         "cards": cards,
     }

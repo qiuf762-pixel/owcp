@@ -4,10 +4,10 @@
 
 > Markdown 지식베이스를 위한 카드 규격. 필드는 검증되고, 규칙은 교체되며, 원문은 당신 것입니다.
 
-카드 한 장 = YAML 헤더(13개 필드) + 고정된 5개 섹션.
+카드 한 장 = YAML 헤더(13개 표준 필드: 필수 10 + 선택 3) + 고정된 5개 섹션.
 구성: 규격 문서, JSON Schema, 의존성 없는 검증기, 실행 가능한 데모 vault.
 
-**상태**: v1.0 · 2026-12-22 · MIT License
+**상태**: v1.1 · 2026-12-22 · MIT License
 
 ---
 
@@ -50,7 +50,7 @@ citation_grade: "white"
 working_paper: false
 refuted: ""
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # 앵커링 효과
@@ -98,12 +98,15 @@ python tools/build_index.py demo-vault/ --out demo-vault/index.json
 
 ```
 owcp/
-├─ spec/OWCP-1.0.md        규격: 13필드 + 5섹션 + 증거 3요소
+├─ spec/OWCP-1.1.md        규격: 13필드 + 5섹션 + 증거 3요소
 ├─ schema/card.schema.json JSON Schema (draft 2020-12)
 ├─ tools/validate.py       의존성 없는 검증기
 ├─ tools/build_index.py    index.json 재구축
+├─ rules/owcp-1.1.json     필드 / 열거 / 정규식 (검증기가 여기서 읽음)
+├─ tests/                  테스트 11개 (python -m unittest discover -s tests)
 ├─ demo-vault/             예시 카드 8장 (반례 카드 1장 포함)
 ├─ docs/                   why / hot-swap / comparison
+├─ INSPIRATIONS.md         참고 출처, 링크, 라이선스
 ├─ CONTRIBUTING.md
 ├─ LICENSE                 MIT
 └─ README.md · README.en.md · README.zh-TW.md · README.ja.md · README.ko.md
@@ -128,6 +131,23 @@ owcp/
 - RAG가 아니다. 벡터 DB도, 호스팅 서비스도 아니다.
 - 평가 기준이 아니다. 어떤 카드를 남길지는 정하지 않는다.
 - "규칙을 바꿔도 마이그레이션 0"을 약속하지 않는다. 약속하는 것은: **호환 우선, 마이그레이션 명시, 범위 제한, 항상 롤백 가능.**
+
+---
+
+## 지금 어디까지 되나
+
+| 기능 | 상태 |
+|---|---|
+| 13개 표준 필드(필수 10 + 선택 3) 카드 규격 | 구현됨 |
+| JSON Schema (draft 2020-12) | 구현됨 |
+| 검증기 (E1 구조 / E2 링크 / E3 제안) | 구현됨 |
+| 인덱스 재구축, 확장 필드 그대로 유지 | 구현됨 |
+| 테스트 11개 + GitHub Actions (Ubuntu / Windows) | 구현됨 |
+| 필드 레지스트리, 모듈 핫스왑 | 계획 (2.0) |
+| MCP 읽기 전용 어댑터 | 계획 |
+| 그래프 관계와 증거 엣지 | 계획 |
+
+1.1의 다섯 본문 섹션은 고정입니다. 핫스왑은 2.0 목표입니다.
 
 ---
 

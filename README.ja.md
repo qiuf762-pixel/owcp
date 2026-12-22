@@ -4,10 +4,10 @@
 
 > Markdown ナレッジベースのためのカード規格。フィールドは検証でき、ルールは差し替えでき、原文はあなたのもの。
 
-1 枚のカード = YAML ヘッダ（13 フィールド）+ 5 つの固定セクション。
+1 枚のカード = YAML ヘッダ（13 個の標準フィールド：必須 10 + 任意 3）+ 5 つの固定セクション。
 同梱物：仕様書、JSON Schema、依存ゼロのバリデータ、動くデモ用 Vault。
 
-**状態**：v1.0 · 2026-12-22 · MIT License
+**状態**：v1.1 · 2026-12-22 · MIT License
 
 ---
 
@@ -50,7 +50,7 @@ citation_grade: "white"
 working_paper: false
 refuted: ""
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # アンカリング効果
@@ -98,12 +98,15 @@ python tools/build_index.py demo-vault/ --out demo-vault/index.json
 
 ```
 owcp/
-├─ spec/OWCP-1.0.md        仕様：13 フィールド + 5 セクション + 証拠 3 項目
+├─ spec/OWCP-1.1.md        仕様：13 フィールド + 5 セクション + 証拠 3 項目
 ├─ schema/card.schema.json JSON Schema（draft 2020-12）
 ├─ tools/validate.py       依存ゼロのバリデータ
 ├─ tools/build_index.py    index.json を再構築
+├─ rules/owcp-1.1.json     フィールド / 列挙 / 正規表現（バリデータがここから読む）
+├─ tests/                  テスト 11 件（python -m unittest discover -s tests）
 ├─ demo-vault/             サンプル 8 枚（反例カード 1 枚を含む）
 ├─ docs/                   why / hot-swap / comparison
+├─ INSPIRATIONS.md         参考元・URL・ライセンス
 ├─ CONTRIBUTING.md
 ├─ LICENSE                 MIT
 └─ README.md · README.en.md · README.zh-TW.md · README.ja.md · README.ko.md
@@ -128,6 +131,23 @@ owcp/
 - RAG ではない。ベクトル DB でも、ホスト型サービスでもない。
 - 評価基準ではない。どのカードを残すかは決めない。
 - 「ルールを変えても移行ゼロ」は約束しない。約束するのは：**互換を優先し、移行を明示し、範囲を限定し、常にロールバックできること。**
+
+---
+
+## いま使える範囲
+
+| 機能 | 状態 |
+|---|---|
+| 13 個の標準フィールド（必須 10 + 任意 3）のカード規格 | 実装済み |
+| JSON Schema（draft 2020-12） | 実装済み |
+| バリデータ（E1 構造 / E2 リンク / E3 提案） | 実装済み |
+| インデックス再構築（拡張フィールドはそのまま保持） | 実装済み |
+| 11 件のテスト + GitHub Actions（Ubuntu / Windows） | 実装済み |
+| フィールドレジストリ、モジュールのホットスワップ | 計画中（2.0） |
+| MCP リードオンリーアダプタ | 計画中 |
+| グラフ関係と証拠エッジ | 計画中 |
+
+1.1 では 5 つの本文セクションは固定です。ホットスワップは 2.0 の目標です。
 
 ---
 

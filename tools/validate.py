@@ -11,23 +11,59 @@ Exit codes: 0 = no E1/E2, 1 = has E1/E2, 2 = nothing to validate.
 """
 
 import argparse
+import datetime
 import json
 import os
 import re
 import sys
 
-SECTIONS = ["一句话讲透", "机制拆解", "用途与场景", "正文", "相关卡片"]
-TYPES = ("weapon", "concept", "case")
-GRADES = ("A", "B", "C", "D")
-CITATION = ("white", "gray", "black")
-REQUIRED = (
-    "type", "title", "description", "tags", "categories",
-    "grade", "resource", "source_from", "timestamp", "owcp_version",
+RULES_PATH = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+    "rules", "owcp-1.1.json",
 )
-THEME_RE = re.compile(r"^[WC][0-9]+$")
+
+DEFAULTS = {
+    "sections": ["一句话讲透", "机制拆解", "用途与场景", "正文", "相关卡片"],
+    "types": ["weapon", "concept", "case"],
+    "grades": ["A", "B", "C", "D"],
+    "citation_grades": ["white", "gray", "black"],
+    "required_fields": [
+        "type", "title", "description", "tags", "categories",
+        "grade", "resource", "source_from", "timestamp", "owcp_version",
+    ],
+    "optional_fields": ["citation_grade", "working_paper", "refuted"],
+    "theme_code_pattern": "^[WC][0-9]+$",
+    "version_pattern": "^[0-9]+\\.[0-9]+$",
+    "legacy_version_field": "okf_version",
+}
+
+
+def load_rules(path=None):
+    rules = dict(DEFAULTS)
+    try:
+        with open(path or RULES_PATH, encoding="utf-8") as f:
+            loaded = json.load(f)
+        if isinstance(loaded, dict):
+            rules.update(loaded)
+    except (OSError, ValueError):
+        pass
+    return rules
+
+
+RULES = load_rules()
+SECTIONS = RULES["sections"]
+TYPES = tuple(RULES["types"])
+GRADES = tuple(RULES["grades"])
+CITATION = tuple(RULES["citation_grades"])
+REQUIRED = tuple(RULES["required_fields"])
+LEGACY_VER = RULES.get("legacy_version_field", "okf_version")
+THEME_RE = re.compile(RULES["theme_code_pattern"])
+VER_RE = re.compile(RULES["version_pattern"])
 DATE_RE = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
-VER_RE = re.compile(r"^[0-9]+\.[0-9]+$")
 LINK_RE = re.compile(r"^\s*[-*]\s*\[[^\]]*\]\(([^)]+)\)")
+KEY_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_-]*)\s*:\s*(.*)$")
+FENCE_RE = re.compile(r"^\s*(```|~~~)")
+HEADING_RE = re.compile(r"^##\s+(.+?)\s*$")
 
 
 # ---------- parsing ----------
@@ -61,7 +97,7 @@ def _parse_array(raw):
         val = json.loads("[" + s + "]")
         if isinstance(val, list):
             return [str(x) for x in val]
-    except Exception:
+    except ValueError:
         pass
     out, buf, quote = [], "", None
     for ch in s:
@@ -112,20 +148,26 @@ def parse_value(raw):
 def parse_frontmatter(lines):
     """Parse the small YAML subset used by OWCP.
 
-    Supports: `key: value`, `key: [a, b]`, `key:` followed by `- item` lines.
+    Returns (fields, problems). problems is a list of (level, message).
+    Supported: `key: value`, `key: [a, b]`, `key:` followed by `- item` lines.
+    Anything else is reported instead of being silently ignored.
     """
     fm = {}
+    problems = []
     i, n = 0, len(lines)
     while i < n:
         line = lines[i]
         if not line.strip() or line.lstrip().startswith("#"):
             i += 1
             continue
-        m = re.match(r"^([A-Za-z_][A-Za-z0-9_-]*)\s*:\s*(.*)$", line)
+        m = KEY_RE.match(line)
         if not m:
+            problems.append(("E3", "unparsed frontmatter line: %s" % line.strip()[:60]))
             i += 1
             continue
         key, val = m.group(1), m.group(2)
+        if key in fm:
+            problems.append(("E1", "duplicate key: %s" % key))
         if val.strip() == "":
             items, j = [], i + 1
             while j < n and re.match(r"^\s*-\s+", lines[j]):
@@ -140,7 +182,7 @@ def parse_frontmatter(lines):
             continue
         fm[key] = parse_value(val)
         i += 1
-    return fm
+    return fm, problems
 
 
 # ---------- validation ----------
@@ -166,33 +208,52 @@ def is_card_candidate(path, text, root=None):
     fm_lines, _ = split_frontmatter(text)
     if fm_lines is None:
         return False
-    fm = parse_frontmatter(fm_lines)
+    fm, _ = parse_frontmatter(fm_lines)
     return str(fm.get("type", "")) in TYPES
+
+
+def mask_code_fences(lines):
+    """Blank out fenced code blocks so their content is never read as headings."""
+    out = []
+    in_fence = False
+    for ln in lines:
+        if FENCE_RE.match(ln):
+            in_fence = not in_fence
+            out.append("")
+            continue
+        out.append("" if in_fence else ln)
+    return out
 
 
 def check_sections(body):
     errs = []
-    headings = [(m.start(), m.group(1).strip())
-                for m in re.finditer(r"^##\s+(.+?)\s*$", body, re.M)]
-    names = [h[1] for h in headings]
+    lines = body.split("\n")
+    masked = mask_code_fences(lines)
+    heads = []
+    for i, ln in enumerate(masked):
+        m = HEADING_RE.match(ln)
+        if m:
+            heads.append((i, m.group(1).strip()))
+    names = [h[1] for h in heads]
     for sec in SECTIONS:
         if sec not in names:
             errs.append(("E1", "missing section: ## %s" % sec))
     present = [n for n in names if n in SECTIONS]
     if present != [s for s in SECTIONS if s in present]:
         errs.append(("E1", "sections out of order: %s" % " > ".join(present)))
-    for i, (pos, name) in enumerate(headings):
+    for k, (i, name) in enumerate(heads):
         if name not in SECTIONS:
             continue
-        end = headings[i + 1][0] if i + 1 < len(headings) else len(body)
-        chunk = body[pos:end].split("\n", 1)[1] if "\n" in body[pos:end] else ""
-        if not chunk.strip():
+        end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
+        chunk = lines[i + 1:end]
+        if not any(x.strip() for x in chunk):
             errs.append(("E1", "empty section: ## %s" % name))
     return errs
 
 
-def check_links(body, base_dir):
+def check_links(body, base_dir, root=None):
     errs = []
+    body = "\n".join(mask_code_fences(body.split("\n")))
     m = re.search(r"^##\s+相关卡片\s*$", body, re.M)
     if not m:
         return errs
@@ -209,24 +270,44 @@ def check_links(body, base_dir):
         if not target:
             continue
         p = os.path.normpath(os.path.join(base_dir, target))
+        if root:
+            try:
+                if os.path.commonpath([os.path.abspath(p), os.path.abspath(root)]) \
+                        != os.path.abspath(root):
+                    errs.append(("E2", "link escapes vault: %s" % target))
+                    continue
+            except ValueError:
+                errs.append(("E2", "link escapes vault: %s" % target))
+                continue
         if not os.path.exists(p):
             errs.append(("E2", "broken link: %s" % target))
     return errs
 
 
-def validate_card(path, text):
+def valid_date(value):
+    if not DATE_RE.match(str(value)):
+        return False
+    try:
+        datetime.date.fromisoformat(str(value))
+        return True
+    except ValueError:
+        return False
+
+
+def validate_card(path, text, root=None):
     errs = []
     fm_lines, body = split_frontmatter(text)
     if fm_lines is None:
         return [("E1", "no frontmatter")]
-    fm = parse_frontmatter(fm_lines)
+    fm, problems = parse_frontmatter(fm_lines)
+    errs.extend(problems)
 
-    # legacy alias: okf_version (0.1) -> owcp_version (1.0)
+    # legacy alias: okf_version (0.1) -> owcp_version
     has_owcp_ver = fm.get("owcp_version") not in (None, "")
-    has_legacy_ver = fm.get("okf_version") not in (None, "")
+    has_legacy_ver = fm.get(LEGACY_VER) not in (None, "")
     if has_legacy_ver and not has_owcp_ver:
-        errs.append(("E3", "legacy field okf_version: rename to owcp_version"))
-        fm["owcp_version"] = fm["okf_version"]
+        errs.append(("E3", "legacy field %s: rename to owcp_version" % LEGACY_VER))
+        fm["owcp_version"] = fm[LEGACY_VER]
 
     for k in REQUIRED:
         if k not in fm or fm[k] in ("", None, []):
@@ -249,7 +330,8 @@ def validate_card(path, text):
         if not isinstance(cats, list) or len(cats) != 2:
             errs.append(("E1", "categories must be [theme_name, theme_code]"))
         elif not THEME_RE.match(str(cats[1])):
-            errs.append(("E1", "theme code must match ^[WC][0-9]+$: %r" % cats[1]))
+            errs.append(("E1", "theme code must match %s: %r"
+                         % (RULES["theme_code_pattern"], cats[1])))
 
     if "grade" in fm and str(fm["grade"]) not in GRADES:
         errs.append(("E1", "grade not in %s: %r" % (list(GRADES), fm["grade"])))
@@ -264,16 +346,17 @@ def validate_card(path, text):
         errs.append(("E1", "working_paper must be true/false"))
 
     if "timestamp" in fm and fm["timestamp"] is not None \
-            and not DATE_RE.match(str(fm["timestamp"])):
-        errs.append(("E1", "timestamp must be YYYY-MM-DD: %r" % fm["timestamp"]))
+            and not valid_date(fm["timestamp"]):
+        errs.append(("E1", "timestamp must be a real YYYY-MM-DD date: %r"
+                     % fm["timestamp"]))
 
     if "owcp_version" in fm and fm["owcp_version"] is not None \
             and not VER_RE.match(str(fm["owcp_version"])):
-        errs.append(("E1", "owcp_version must look like 1.0: %r"
+        errs.append(("E1", "owcp_version must look like 1.1: %r"
                      % fm["owcp_version"]))
 
     errs += check_sections(body)
-    errs += check_links(body, os.path.dirname(path))
+    errs += check_links(body, os.path.dirname(path), root)
     return errs
 
 
@@ -287,12 +370,12 @@ def walk(root):
                 yield os.path.join(dp, f)
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser(description="OWCP card validator")
     ap.add_argument("paths", nargs="+", help="vault directory or card file")
     ap.add_argument("--json", action="store_true", help="machine readable output")
     ap.add_argument("--quiet", action="store_true", help="summary only")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
 
     targets = []
     for p in args.paths:
@@ -315,7 +398,7 @@ def main():
             report["skipped"] += 1
             continue
         report["cards"] += 1
-        errs = validate_card(fp, text)
+        errs = validate_card(fp, text, root)
         if errs:
             report["items"].append({
                 "file": os.path.relpath(fp, root),

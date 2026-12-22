@@ -4,10 +4,10 @@
 
 > 給 Markdown 知識庫用的卡片規範：欄位可驗證，規則可熱插拔，原文永遠是你的。
 
-一張卡 = 一段 YAML 頭（13 個欄位）+ 五節正文。
+一張卡 = 一段 YAML 頭（13 個標準欄位：10 必填 + 3 選填）+ 五節正文。
 附帶：一份規範 + 一份 JSON Schema + 一個零依賴驗證器 + 一個可執行的 demo 庫。
 
-**狀態**：v1.0 · 2026-12-22 · MIT License
+**狀態**：v1.1 · 2026-12-22 · MIT License
 
 ---
 
@@ -50,7 +50,7 @@ citation_grade: "white"
 working_paper: false
 refuted: ""
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # 錨定效應
@@ -98,12 +98,15 @@ python tools/build_index.py demo-vault/ --out demo-vault/index.json
 
 ```
 owcp/
-├─ spec/OWCP-1.0.md        規範正文：13 欄位 + 五節 + 證據三要素
+├─ spec/OWCP-1.1.md        規範正文：13 欄位 + 五節 + 證據三要素
 ├─ schema/card.schema.json JSON Schema（draft 2020-12）
 ├─ tools/validate.py       零依賴驗證器
 ├─ tools/build_index.py    從卡片重建 index.json
+├─ rules/owcp-1.1.json     欄位 / 列舉 / 正則（驗證器從這裡讀）
+├─ tests/                  11 條測試（python -m unittest discover -s tests）
 ├─ demo-vault/             8 張範例卡，含 1 張反例卡
 ├─ docs/                   why / hot-swap / comparison
+├─ INSPIRATIONS.md         借鑑來源、網址、授權
 ├─ CONTRIBUTING.md
 ├─ LICENSE                 MIT
 └─ README.md · README.en.md · README.zh-TW.md · README.ja.md · README.ko.md
@@ -128,6 +131,23 @@ owcp/
 - 不做 RAG，不做向量庫，不做託管服務。
 - 不做評分標準，不做內容判斷，不告訴你哪張卡該留哪張該刪。
 - 不承諾「規則怎麼改都不用遷移」。承諾的是：**優先相容、遷移顯式、範圍可控、可回滾。**
+
+---
+
+## 現在能用到什麼程度
+
+| 能力 | 狀態 |
+|---|---|
+| 13 個標準欄位（10 必填 + 3 選填）的卡片規範 | 已實作 |
+| JSON Schema（draft 2020-12） | 已實作 |
+| 驗證器（E1 結構 / E2 引用 / E3 建議） | 已實作 |
+| 索引重建，擴充欄位原樣保留 | 已實作 |
+| 11 條測試 + GitHub Actions（Ubuntu / Windows） | 已實作 |
+| 欄位登錄中心、模組熱插拔 | 規劃中（2.0） |
+| MCP 唯讀介面 | 規劃中 |
+| 圖譜關係與證據邊 | 規劃中 |
+
+1.1 的五個正文章節是固定的。熱插拔是 2.0 的目標。
 
 ---
 

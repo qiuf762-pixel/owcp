@@ -4,10 +4,10 @@
 
 > A card format for Markdown knowledge bases: validated fields, hot-swappable rules, and your original text stays yours.
 
-One card = YAML front matter (13 fields) + five fixed sections.
+One card = YAML front matter (13 standard fields: 10 required, 3 optional) + five fixed sections.
 This repo ships: the spec, a JSON Schema, a zero-dependency validator, and a runnable demo vault.
 
-**Status**: v1.0 · 2026-12-22 · MIT License
+**Status**: v1.1 · 2026-12-22 · MIT License
 
 ---
 
@@ -50,7 +50,7 @@ citation_grade: "white"
 working_paper: false
 refuted: ""
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # Anchoring
@@ -98,12 +98,15 @@ On failure the validator exits non-zero and prints the file, the field, and the 
 
 ```
 owcp/
-├─ spec/OWCP-1.0.md        the spec: 13 fields, 5 sections, 3 evidence fields
+├─ spec/OWCP-1.1.md        the spec: 13 fields, 5 sections, 3 evidence fields
 ├─ schema/card.schema.json JSON Schema, draft 2020-12
 ├─ tools/validate.py       zero-dependency validator
 ├─ tools/build_index.py    rebuild index.json from cards
+├─ rules/owcp-1.1.json     fields / enums / regexes (single source for the validator)
+├─ tests/                  11 cases (python -m unittest discover -s tests)
 ├─ demo-vault/             8 sample cards, including one with a filled `refuted`
 ├─ docs/                   why / hot-swap / comparison
+├─ INSPIRATIONS.md         sources, links, licenses
 ├─ CONTRIBUTING.md
 ├─ LICENSE                 MIT
 └─ README.md · README.en.md · README.zh-TW.md · README.ja.md · README.ko.md
@@ -145,9 +148,26 @@ One line: **others do retrieval, we do the format.**
 
 ---
 
+## What works today
+
+| Capability | Status |
+|---|---|
+| 13 standard fields (10 required, 3 optional) | Shipped |
+| JSON Schema (draft 2020-12) | Shipped |
+| Validator (E1 structure / E2 link / E3 suggestion) | Shipped |
+| Index rebuild, extension fields kept as-is | Shipped |
+| 11 tests + GitHub Actions (Ubuntu / Windows) | Shipped |
+| Field registry, hot-swappable modules | Planned (2.0) |
+| Read-only MCP adapter (search / read / validate) | Planned |
+| Graph relations and evidence edges | Planned |
+
+The five body sections are fixed in 1.1. Hot-swap is a 2.0 goal.
+
+---
+
 ## Roadmap
 
-- [x] v1.0 draft: spec + JSON Schema + validator + demo vault
+- [x] v1.1: spec + JSON Schema + validator + index + demo vault + 11 tests
 - [ ] Field registry and hot-swap rule packs
 - [ ] Read-only MCP adapter (search / read / validate)
 - [ ] Graph layer: reference edges, evidence edges, counter-example edges

@@ -8,7 +8,7 @@ grade: "C"
 resource: "raw/cases.md#协和"
 source_from: "raw/cases.md"
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # 协和效应

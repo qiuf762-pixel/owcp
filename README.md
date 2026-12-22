@@ -4,10 +4,10 @@
 
 > 给 Markdown 知识库用的卡片规范：结构可校验，规则可热插拔，原文永远是你的。
 
-一张卡 = 一段 YAML 头（13 个字段）+ 五节正文。
+一张卡 = 一段 YAML 头（13 个标准字段：10 必填 + 3 选填）+ 五节正文。
 配套：一份规范 + 一份 JSON Schema + 一个零依赖校验器 + 一个能跑的 demo 库。
 
-**状态**：v1.0 · 2026-12-22 · MIT License
+**状态**：v1.1 · 2026-12-22 · MIT License
 
 ---
 
@@ -50,7 +50,7 @@ citation_grade: "white"
 working_paper: false
 refuted: ""
 timestamp: "2026-12-22"
-owcp_version: "1.0"
+owcp_version: "1.1"
 ---
 
 # 锚定效应
@@ -97,18 +97,21 @@ python tools/build_index.py demo-vault/ --out demo-vault/index.json
 ```
 owcp/
 ├─ spec/
-│  ├─ OWCP-1.0.md          规范正文（13 字段 + 五节 + 证据三要素）
+│  ├─ OWCP-1.1.md          规范正文（13 字段 + 五节 + 证据三要素）
 │  └─ CHANGELOG.md
 ├─ schema/
 │  └─ card.schema.json     JSON Schema（draft 2020-12）
 ├─ tools/
 │  ├─ validate.py          零依赖校验器
 │  └─ build_index.py       从卡片重建 index.json
+├─ rules/owcp-1.1.json     字段 / 枚举 / 正则（校验器从这里读）
+├─ tests/                  11 条用例（python -m unittest discover -s tests）
 ├─ demo-vault/             可跑的示例库（8 张卡，含 1 张反例卡）
 ├─ docs/
 │  ├─ WHY.md               为什么是这套结构
 │  ├─ HOTSWAP.md           热插拔的 8 个动作 + 固定内核
 │  └─ COMPARE.md           和 Obsidian / Logseq / OKF / llm-wiki / GraphRAG 的关系
+├─ INSPIRATIONS.md         借鉴来源、地址、许可
 ├─ CONTRIBUTING.md
 ├─ LICENSE                 MIT
 └─ README.md               简体中文 / English / 繁體中文 / 日本語 / 한국어
@@ -150,9 +153,26 @@ owcp/
 
 ---
 
+## 现在能用到什么程度
+
+| 能力 | 状态 |
+|---|---|
+| 13 个标准字段（10 必填 + 3 选填）的卡片规范 | 已实现 |
+| JSON Schema（draft 2020-12） | 已实现 |
+| 校验器（E1 结构 / E2 引用 / E3 建议） | 已实现 |
+| 索引重建，扩展字段原样保留 | 已实现 |
+| 11 条测试 + GitHub Actions（Ubuntu / Windows） | 已实现 |
+| 字段注册中心、模块热插拔 | 计划中（2.0） |
+| MCP 只读适配（搜索 / 读取 / 校验） | 计划中 |
+| 图谱关系与证据边 | 计划中 |
+
+1.1 的五个正文章节是固定的，不能热替换。热插拔是 2.0 的目标。
+
+---
+
 ## 路线
 
-- [x] v1.0 规范草案 + JSON Schema + 校验器 + demo 库
+- [x] v1.1 规范 + JSON Schema + 校验器 + 索引 + demo 库 + 11 条测试
 - [ ] 字段注册表与热插拔规则包
 - [ ] MCP 只读适配（搜索 / 读取 / 校验）
 - [ ] 图谱层：引用边、证据边、反例边
