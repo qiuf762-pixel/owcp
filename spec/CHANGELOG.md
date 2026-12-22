@@ -7,7 +7,7 @@
 - 校验器：重复字段报 E1（`duplicate key`）；日期做真实校验（`2026-99-99` 不再通过）；正文代码围栏（``` / ~~~）里的内容不再参与章节判断；`相关卡片` 的链接不得指到知识库外面；解析不了的行报 E3。
 - 索引：扩展字段原样保留，不再被白名单丢掉。
 - 规则外置：字段、枚举、正则集中到 `rules/owcp-1.1.json`，校验器与索引生成器都从那里读。
-- 新增 `tests/`（11 条用例）与 `.github/workflows/test.yml`（Ubuntu + Windows，Python 3.9 / 3.12）。
+- 新增 `tests/`（11 条用例）与 `.github/workflows/test.yml`（Ubuntu + Windows，Python 3.9 / 3.12 / 3.13）。
 
 文档
 
