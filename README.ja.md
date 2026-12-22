@@ -80,7 +80,7 @@ owcp_version: "1.0"
 依存パッケージなし。Python 3.8 以上。
 
 ```bash
-git clone https://github.com/hlzzsrc/owcp
+git clone https://github.com/qiuf762-pixel/owcp
 cd owcp
 
 # 1. デモ Vault を検証
@@ -133,7 +133,7 @@ owcp/
 
 ## 作者
 
-欢乐州州说人财（GitHub: [@hlzzsrc](https://github.com/hlzzsrc)）
+欢乐州州说人财（GitHub: [@qiuf762-pixel](https://github.com/qiuf762-pixel)）
 
 ## ライセンス
 

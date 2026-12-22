@@ -80,7 +80,7 @@ owcp_version: "1.0"
 零依賴，Python 3.8 以上即可，不需要安裝任何套件。
 
 ```bash
-git clone https://github.com/hlzzsrc/owcp
+git clone https://github.com/qiuf762-pixel/owcp
 cd owcp
 
 # 1. 驗證 demo 庫
@@ -133,7 +133,7 @@ owcp/
 
 ## 作者
 
-歡樂州州說人財（GitHub: [@hlzzsrc](https://github.com/hlzzsrc)）
+歡樂州州說人財（GitHub: [@qiuf762-pixel](https://github.com/qiuf762-pixel)）
 
 ## 許可
 

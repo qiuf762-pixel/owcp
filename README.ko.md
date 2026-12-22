@@ -80,7 +80,7 @@ owcp_version: "1.0"
 의존성 없음. Python 3.8 이상.
 
 ```bash
-git clone https://github.com/hlzzsrc/owcp
+git clone https://github.com/qiuf762-pixel/owcp
 cd owcp
 
 # 1. 데모 vault 검증
@@ -133,7 +133,7 @@ owcp/
 
 ## 저자
 
-欢乐州州说人财 (GitHub: [@hlzzsrc](https://github.com/hlzzsrc))
+欢乐州州说人财 (GitHub: [@qiuf762-pixel](https://github.com/qiuf762-pixel))
 
 ## 라이선스
 

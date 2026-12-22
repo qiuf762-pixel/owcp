@@ -78,7 +78,7 @@ owcp_version: "1.0"
 零依赖，Python 3.8 以上就行，不需要装任何包。
 
 ```bash
-git clone https://github.com/hlzzsrc/owcp
+git clone https://github.com/qiuf762-pixel/owcp
 cd owcp
 
 # 1. 校验 demo 库
@@ -162,7 +162,7 @@ owcp/
 
 ## 作者
 
-欢乐州州说人财（GitHub: [@hlzzsrc](https://github.com/hlzzsrc)）
+欢乐州州说人财（GitHub: [@qiuf762-pixel](https://github.com/qiuf762-pixel)）
 
 ## 许可
 

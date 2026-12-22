@@ -1,7 +1,7 @@
 # OWCP 1.0 · OpenWiki Card Profile
 
 **状态**：v1.0 · 2026-12-22
-**作者**：欢乐州州说人财（GitHub: @hlzzsrc）
+**作者**：欢乐州州说人财（GitHub: @qiuf762-pixel）
 **许可**：MIT
 **适用范围**：用 Markdown 文件保存知识卡片、并希望被 AI 与机械工具安全读写的个人与团队。
 

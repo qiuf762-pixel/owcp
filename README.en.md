@@ -80,7 +80,7 @@ Section headings are part of the spec and stay in Chinese. The body text is free
 No dependencies. Python 3.8+.
 
 ```bash
-git clone https://github.com/hlzzsrc/owcp
+git clone https://github.com/qiuf762-pixel/owcp
 cd owcp
 
 # 1. validate the demo vault
@@ -157,7 +157,7 @@ One line: **others do retrieval, we do the format.**
 
 ## Author
 
-欢乐州州说人财 (GitHub: [@hlzzsrc](https://github.com/hlzzsrc))
+欢乐州州说人财 (GitHub: [@qiuf762-pixel](https://github.com/qiuf762-pixel))
 
 ## License
 
